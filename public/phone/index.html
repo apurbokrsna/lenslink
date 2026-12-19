@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b09" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LensLink" />
+    <meta name="description" content="Turn this phone into a wireless webcam and microphone for your PC with LensLink." />
+    <title>LensLink Camera</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/phone/manifest.webmanifest" />
+    <link rel="stylesheet" href="/phone/phone.css" />
+  </head>
+  <body class="phone-body">
+    <div class="phone-app" id="app" data-mode="onboarding">
+      <video id="local-video" class="local-video" autoplay playsinline muted></video>
+      <div class="preview-scrim preview-scrim-top" aria-hidden="true"></div>
+      <div class="preview-scrim preview-scrim-bottom" aria-hidden="true"></div>
+
+      <!-- Onboarding -->
+      <section class="onboarding" id="onboarding" aria-labelledby="onboarding-title">
+        <div class="onboarding-top">
+          <div class="phone-brand">
+            <span class="phone-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="34" height="34">
+                <rect width="40" height="40" rx="12" fill="rgba(255,255,255,0.06)" />
+                <circle cx="20" cy="20" r="12.5" fill="none" stroke="#c8f56a" stroke-opacity=".24" stroke-width="1.3" stroke-dasharray="2.4 4.6" />
+                <circle cx="20" cy="20" r="8" fill="none" stroke="#c8f56a" stroke-width="2.2" />
+                <circle cx="20" cy="20" r="3.6" fill="#c8f56a" />
+                <circle cx="22.3" cy="17.7" r="1" fill="#0d1410" />
+              </svg>
+            </span>
+            <span class="phone-brand-text">LensLink</span>
+          </div>
+          <span class="pair-chip"><span class="dot"></span>Local · private</span>
+        </div>
+
+        <div class="onboarding-main">
+          <div class="onboarding-art" aria-hidden="true">
+            <div class="art-ring art-ring-3"></div>
+            <div class="art-ring art-ring-2"></div>
+            <div class="art-ring art-ring-1"></div>
+            <div class="art-core"><span data-icon="video" data-size="40"></span></div>
+            <span class="art-chip art-chip-1"><span data-icon="mic" data-size="14"></span>Voice</span>
+            <span class="art-chip art-chip-2"><span data-icon="wifi" data-size="14"></span>Direct to PC</span>
+            <span class="art-chip art-chip-3"><span data-icon="lock" data-size="14"></span>Private</span>
+          </div>
+          <div class="onboarding-copy">
+            <span class="eyebrow">Your phone, upgraded</span>
+            <h1 id="onboarding-title">Become the <em>webcam</em>.</h1>
+            <p>Stream this phone's camera and microphone straight to your PC over Wi-Fi. No cables, no apps, no cloud.</p>
+          </div>
+        </div>
+
+        <div class="onboarding-actions">
+          <div class="error-banner" id="onboarding-error" role="alert" hidden>
+            <span data-icon="alert" data-size="18"></span>
+            <div>
+              <strong id="error-title">Something needs attention</strong>
+              <span id="error-message"></span>
+            </div>
+          </div>
+          <button class="start-btn" id="start-btn" type="button" disabled>
+            <span class="start-btn-icon" id="start-btn-icon" data-icon="video" data-size="22"></span>
+            <span class="start-btn-text">
+              <strong id="start-btn-title">Start sharing</strong>
+              <small id="start-btn-sub">Allow camera &amp; microphone when asked</small>
+            </span>
+            <span class="start-btn-arrow" data-icon="chevronRight" data-size="20"></span>
+          </button>
+          <p class="privacy-line"><span data-icon="lock" data-size="13"></span>Video and audio go only to your paired PC on this network.</p>
+          <p class="idle-hint">Keep this page open while you're live — your browser will try to keep the screen awake.</p>
+        </div>
+      </section>
+
+      <!-- Live controls -->
+      <div class="live-ui" id="live-ui" hidden>
+        <header class="live-top">
+          <div class="live-pill" id="live-pill" data-state="waiting" role="status" aria-live="polite">
+            <span class="live-pill-dot"></span>
+            <span id="live-pill-text">Waiting for PC</span>
+          </div>
+          <div class="live-top-right">
+            <span class="mini-chip" id="top-quality-chip">720p</span>
+            <button class="icon-btn glass" id="fullscreen-phone-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+              <span id="fullscreen-phone-icon" data-icon="maximize" data-size="18"></span>
+            </button>
+            <button class="icon-btn glass" id="more-btn" type="button" aria-label="Camera and microphone settings" title="Settings">
+              <span data-icon="sliders" data-size="19"></span>
+            </button>
+          </div>
+        </header>
+
+        <div class="live-toast" id="live-toast" role="status" aria-live="polite" hidden></div>
+
+        <footer class="live-bottom">
+          <div class="live-controls">
+            <button class="control-btn" id="mic-btn" type="button" aria-label="Mute microphone" aria-pressed="false" title="Mute microphone">
+              <span id="mic-btn-icon" data-icon="mic" data-size="23"></span>
+            </button>
+            <button class="control-btn primary" id="flip-btn" type="button" aria-label="Switch camera" title="Switch camera">
+              <span data-icon="switch" data-size="25"></span>
+            </button>
+            <button class="control-btn" id="pause-btn" type="button" aria-label="Pause camera" aria-pressed="false" title="Pause camera">
+              <span id="pause-btn-icon" data-icon="video" data-size="23"></span>
+            </button>
+          </div>
+          <div class="live-info">
+            <span class="live-info-camera" id="camera-name">Camera</span>
+            <span aria-hidden="true">·</span>
+            <span id="stream-summary">720p · 30 fps</span>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Paused camera overlay (under live controls) -->
+      <div class="phone-paused" id="phone-paused" hidden>
+        <span class="phone-paused-icon" data-icon="videoOff" data-size="26"></span>
+        <strong>Camera paused</strong>
+        <span>Your mic stays live if it is on.</span>
+      </div>
+
+      <!-- Settings sheet -->
+      <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <header class="sheet-head">
+          <div>
+            <span class="eyebrow">Fine-tune your stream</span>
+            <h2 id="sheet-title">Camera &amp; mic</h2>
+          </div>
+          <button class="icon-btn light" id="sheet-close" type="button" aria-label="Close settings">
+            <span data-icon="x" data-size="20"></span>
+          </button>
+        </header>
+
+        <div class="sheet-body">
+          <section class="sheet-section">
+            <div class="sheet-row-head">
+              <h3>Camera</h3>
+              <span class="sheet-value" id="sheet-camera-value">Camera</span>
+            </div>
+            <label class="field-label" for="camera-select">Lens</label>
+            <div class="select-wrap">
+              <select id="camera-select" aria-label="Camera"></select>
+            </div>
+          </section>
+
+          <section class="sheet-section">
+            <div class="sheet-row-head">
+              <h3>Video quality</h3>
+              <span class="sheet-value" id="sheet-quality-value">720p · 30 fps</span>
+            </div>
+            <div class="segmented" id="quality-options" role="radiogroup" aria-label="Video quality">
+              <button type="button" data-quality="480p" role="radio" aria-checked="false" tabindex="-1">480p</button>
+              <button type="button" data-quality="720p" role="radio" aria-checked="true" tabindex="0">720p <small>HD</small></button>
+              <button type="button" data-quality="1080p" role="radio" aria-checked="false" tabindex="-1">1080p <small>Full HD</small></button>
+            </div>
+            <p class="sheet-hint">Higher quality looks sharper but uses more Wi-Fi and battery.</p>
+          </section>
+
+          <section class="sheet-section sheet-two-col" id="extras-section" hidden>
+            <div class="extras-cell" id="torch-cell" hidden>
+              <div class="sheet-row-head"><h3>Fill light</h3></div>
+              <button class="toggle-tile" id="torch-btn" type="button" aria-pressed="false">
+                <span data-icon="flash" data-size="17"></span>
+                <span id="torch-label">Light off</span>
+              </button>
+            </div>
+            <div class="extras-cell" id="zoom-cell" hidden>
+              <div class="sheet-row-head">
+                <h3>Zoom</h3>
+                <span class="sheet-value" id="zoom-value">1.0×</span>
+              </div>
+              <input class="zoom-range" id="zoom-range" type="range" min="1" max="1" step="0.1" value="1" aria-label="Camera zoom" />
+            </div>
+          </section>
+
+          <section class="sheet-section">
+            <div class="sheet-row-head">
+              <h3>Microphone</h3>
+              <span class="sheet-value" id="sheet-mic-value">Mic</span>
+            </div>
+            <label class="field-label" for="mic-select">Input</label>
+            <div class="select-wrap">
+              <select id="mic-select" aria-label="Microphone"></select>
+            </div>
+          </section>
+
+          <section class="sheet-section">
+            <div class="sheet-row-head">
+              <h3>Connection</h3>
+              <span class="sheet-value" id="sheet-peers">0 / 0 outputs</span>
+            </div>
+            <dl class="mini-stats">
+              <div><dt>Status</dt><dd id="stat-conn">Waiting for PC</dd></div>
+              <div><dt>Send rate</dt><dd id="stat-rate">—</dd></div>
+              <div><dt>Resolution</dt><dd id="stat-res">—</dd></div>
+              <div><dt>Round trip</dt><dd id="stat-rtt-phone">—</dd></div>
+              <div><dt>Transport</dt><dd id="stat-transport-phone">—</dd></div>
+              <div><dt>Wake lock</dt><dd id="stat-wake">Not active</dd></div>
+            </dl>
+          </section>
+
+          <div class="sheet-actions">
+            <button class="stop-btn" id="stop-btn" type="button">
+              <span data-icon="x" data-size="18"></span>
+              Stop sharing
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/phone/phone.js"></script>
+  </body>
+</html>
